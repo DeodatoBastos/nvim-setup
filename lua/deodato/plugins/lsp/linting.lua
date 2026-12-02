@@ -31,7 +31,12 @@ return {
             -- typescriptreact = {"eslint"},
         }
 
-        lint.linters.flake8.cmd = "python"
+        local function resolve_buffer_python()
+            local buf_dir = vim.fn.expand("%:p:h")
+            return require("deodato.utils.python_venv").resolve_python_bin(buf_dir) or "python"
+        end
+
+        lint.linters.flake8.cmd = resolve_buffer_python
         lint.linters.flake8.args = {
             "-m",
             "flake8",
@@ -45,7 +50,7 @@ return {
             "-",
         }
 
-        lint.linters.pylint.cmd = "python"
+        lint.linters.pylint.cmd = resolve_buffer_python
         lint.linters.pylint.args = {
             "-m",
             "pylint",

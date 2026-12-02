@@ -14,15 +14,10 @@ M.conditions = {
     end,
 }
 
+---@param venv string
+---@return string
 function M.env_cleanup(venv)
-    if string.find(venv, "/") then
-        local final_venv = venv
-        for w in venv:gmatch("([^/]+)") do
-            final_venv = w
-        end
-        venv = final_venv
-    end
-    return venv
+    return require("deodato.utils.python_venv").format_venv_label(venv)
 end
 
 M.lsp = {
@@ -87,25 +82,18 @@ M.branch = {
 
 M.py_env = {
     function()
-        if vim.bo.filetype == "python" then
-            local venv = os.getenv("VIRTUAL_ENV")
-
-            if not venv then
-                local pv_file = io.open(".python-version", "r")
-                if pv_file then
-                    -- Read the first line and strip any trailing newlines/spaces
-                    venv = pv_file:read("*l"):gsub("%s+", "")
-                    pv_file:close()
-                end
-            end
-
-            if venv and venv ~= "" then
-                local icon = require("nvim-web-devicons")
-                local py_icon, _ = icon.get_icon(".py")
-                return string.format(" " .. py_icon .. " (%s)", M.env_cleanup(venv))
-            end
+        if vim.bo.filetype ~= "python" then
+            return ""
         end
-        return ""
+        local python_venv = require("deodato.utils.python_venv")
+        local buf_dir = vim.fn.expand("%:p:h")
+        local venv = python_venv.find_venv_dir(buf_dir) or python_venv.read_python_version(buf_dir)
+        if not venv or venv == "" then
+            return ""
+        end
+        local icon = require("nvim-web-devicons")
+        local py_icon, _ = icon.get_icon(".py")
+        return string.format(" " .. (py_icon or "") .. " (%s)", M.env_cleanup(venv))
     end,
     color = { fg = "#98be65" },
     cond = M.conditions.hide_in_width,

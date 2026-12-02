@@ -20,8 +20,8 @@ return {
                         return "1"
                     end
 
-                    local venv_name = vim.fn.fnamemodify(venv_path, ":t")
-                    if not venv_name then
+                    local venv_name = require("deodato.utils.python_venv").format_venv_label(venv_path)
+                    if not venv_name or venv_name == "" then
                         return "2"
                     end
 
