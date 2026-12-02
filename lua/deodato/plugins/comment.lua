@@ -1,6 +1,27 @@
+---@param ft_module { get: fun(lang: string, ctype?: integer): string|nil, contains: fun(tree: vim.treesitter.LanguageTree, range: integer[]): vim.treesitter.LanguageTree, calculate: fun(ctx: CommentCtx): string|nil }
+local function patch_comment_ft_calculate(ft_module)
+    -- Neovim 0.12 changed vim.treesitter.get_parser to return nil instead of throwing
+    -- when no parser exists; Comment.nvim (e30b7f2) only checks pcall's ok flag.
+    ft_module.calculate = function(ctx)
+        local ok, parser = pcall(vim.treesitter.get_parser, vim.api.nvim_get_current_buf())
+        if not ok or not parser then
+            return ft_module.get(vim.bo.filetype, ctx.ctype)
+        end
+        local lang = ft_module.contains(parser, {
+            ctx.range.srow - 1,
+            ctx.range.scol,
+            ctx.range.erow - 1,
+            ctx.range.ecol,
+        }):lang()
+        return ft_module.get(lang, ctx.ctype) or ft_module.get(vim.bo.filetype, ctx.ctype)
+    end
+end
+
 return {
     "numToStr/Comment.nvim",
-    opts = function()
+    config = function()
+        patch_comment_ft_calculate(require("Comment.ft"))
+
         require("Comment").setup({
             ignore = "^$", -- empty lines,
             toggler = {
