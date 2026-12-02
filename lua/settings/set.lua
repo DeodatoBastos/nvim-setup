@@ -68,6 +68,31 @@ end
 vim.env.PERL_MB_OPT = '--install_base "' .. perl5_dir .. '"'
 vim.env.PERL_MM_OPT = "INSTALL_BASE=" .. perl5_dir
 
+---@param pyenv_root string|nil
+---@param home_dir string|nil
+---@param is_executable fun(path: string): boolean
+---@return string|nil
+local function resolve_pyenv_nvim_python(pyenv_root, home_dir, is_executable)
+    local root = (pyenv_root and pyenv_root ~= "") and pyenv_root or (home_dir and (home_dir .. "/.pyenv"))
+    if not root then
+        return nil
+    end
+    local candidate = root .. "/versions/nvim/bin/python"
+    if not is_executable(candidate) then
+        return nil
+    end
+    return candidate
+end
+
+-- Fall back to ~/.pyenv when Neovim starts outside a shell exporting PYENV_ROOT.
+local uv = vim.uv or vim.loop
+local pyenv_python = resolve_pyenv_nvim_python(os.getenv("PYENV_ROOT"), uv.os_homedir(), function(path)
+    return vim.fn.executable(path) == 1
+end)
+if pyenv_python then
+    vim.g.python3_host_prog = pyenv_python
+end
+
 vim.opt.conceallevel = 2
 vim.opt.concealcursor = "nvc"
 
