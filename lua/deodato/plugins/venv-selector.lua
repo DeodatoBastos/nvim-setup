@@ -8,6 +8,11 @@ return {
     },
     ft = "python",
     opts = {
+        search = {
+            venvs = {
+                command = "$FD '/bin/python$' ~/.venvs --no-ignore-vcs --full-path --color never",
+            },
+        },
         options = {
             notify_user_on_venv_activation = true,
             statusline_func = {

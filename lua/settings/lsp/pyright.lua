@@ -1,6 +1,8 @@
 return {
     -- root_dir = require("utils").get_python_root,
     root_markers = {
+        ".python_version",
+        ".python-version",
         ".venv",
         "pyproject.toml",
         "pyrightconfig.json",
