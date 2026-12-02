@@ -53,7 +53,29 @@ vim.opt.hidden = true
 --   cache_enabled = 1,
 -- }
 
-vim.g.python3_host_prog = os.getenv("PYENV_ROOT") .. "/versions/nvim/bin/python"
+---@param data_dir string
+---@param is_executable fun(path: string): boolean
+---@return string|nil
+local function resolve_nvim_python_host(data_dir, is_executable)
+    if data_dir == "" then
+        return nil
+    end
+    local candidate = data_dir .. "/venv/bin/python"
+    if not is_executable(candidate) then
+        return nil
+    end
+    return candidate
+end
+
+-- Dedicated uv-managed virtualenv for Neovim's Python 3 provider (pynvim).
+local nvim_data_dir = vim.fn.stdpath("data") --[[@as string]]
+local nvim_python_host = resolve_nvim_python_host(nvim_data_dir, function(path)
+    return vim.fn.executable(path) == 1
+end)
+if nvim_python_host then
+    vim.g.python3_host_prog = nvim_python_host
+end
+
 vim.g.ruby_host_prog = vim.fn.expand("~") .. "/.local/share/gem/ruby/3.3.0/bin/neovim-ruby-host"
 
 local perl5_dir = vim.fn.expand("~") .. "/perl5"
@@ -67,31 +89,6 @@ if not (vim.env.PERL_LOCAL_LIB_ROOT or ""):find(perl5_dir, 1, true) then
 end
 vim.env.PERL_MB_OPT = '--install_base "' .. perl5_dir .. '"'
 vim.env.PERL_MM_OPT = "INSTALL_BASE=" .. perl5_dir
-
----@param pyenv_root string|nil
----@param home_dir string|nil
----@param is_executable fun(path: string): boolean
----@return string|nil
-local function resolve_pyenv_nvim_python(pyenv_root, home_dir, is_executable)
-    local root = (pyenv_root and pyenv_root ~= "") and pyenv_root or (home_dir and (home_dir .. "/.pyenv"))
-    if not root then
-        return nil
-    end
-    local candidate = root .. "/versions/nvim/bin/python"
-    if not is_executable(candidate) then
-        return nil
-    end
-    return candidate
-end
-
--- Fall back to ~/.pyenv when Neovim starts outside a shell exporting PYENV_ROOT.
-local uv = vim.uv or vim.loop
-local pyenv_python = resolve_pyenv_nvim_python(os.getenv("PYENV_ROOT"), uv.os_homedir(), function(path)
-    return vim.fn.executable(path) == 1
-end)
-if pyenv_python then
-    vim.g.python3_host_prog = pyenv_python
-end
 
 vim.opt.conceallevel = 2
 vim.opt.concealcursor = "nvc"
