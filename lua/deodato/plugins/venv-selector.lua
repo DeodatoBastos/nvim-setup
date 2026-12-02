@@ -14,6 +14,8 @@ return {
             },
         },
         options = {
+            -- Prevent venv-selector from overwriting noice.nvim's vim.notify on ft=python load.
+            override_notify = false,
             notify_user_on_venv_activation = true,
             statusline_func = {
                 lualine = function() -- called by lualine
