@@ -25,6 +25,6 @@ return {
             on_close = function() end,
             on_open = function() end,
         })
-        vim.notify = require("notify")
-    end
+        -- Do not overwrite vim.notify here: noice.nvim owns vim.notify and routes to nvim-notify.
+    end,
 }

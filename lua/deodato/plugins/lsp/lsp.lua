@@ -39,7 +39,7 @@ return {
 
         -- mason-lspconfig v2 enables servers via vim.lsp.enable(), ignoring legacy handlers.
         local pyright_ok, pyright_opts = pcall(require, "settings.lsp.pyright")
-        if pyright_ok then
+        if pyright_ok and vim.lsp.config then
             vim.lsp.config("pyright", vim.tbl_deep_extend("force", { capabilities = capabilities }, pyright_opts))
         end
 
