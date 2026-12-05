@@ -53,6 +53,15 @@ vim.opt.hidden = true
 --   cache_enabled = 1,
 -- }
 
+local env_path = require("deodato.utils.env_path")
+
+-- Ensure user-installed binaries (kitten, agy, uv) are on PATH even when Neovim
+-- is launched directly from Kitty (e.g. edit_config_file / F5) without an interactive shell.
+local home_dir = (vim.uv or vim.loop).os_homedir()
+if home_dir and home_dir ~= "" then
+    vim.env.PATH = env_path.prepend_colon_entry(vim.env.PATH, home_dir .. "/.local/bin")
+end
+
 ---@param data_dir string
 ---@param is_executable fun(path: string): boolean
 ---@return string|nil
@@ -80,13 +89,8 @@ vim.g.ruby_host_prog = vim.fn.expand("~") .. "/.local/share/gem/ruby/3.3.0/bin/n
 
 local perl5_dir = vim.fn.expand("~") .. "/perl5"
 local perl5_lib = perl5_dir .. "/lib/perl5"
-if not (vim.env.PERL5LIB or ""):find(perl5_lib, 1, true) then
-    vim.env.PERL5LIB = vim.env.PERL5LIB and (perl5_lib .. ":" .. vim.env.PERL5LIB) or perl5_lib
-end
-if not (vim.env.PERL_LOCAL_LIB_ROOT or ""):find(perl5_dir, 1, true) then
-    vim.env.PERL_LOCAL_LIB_ROOT = vim.env.PERL_LOCAL_LIB_ROOT and (perl5_dir .. ":" .. vim.env.PERL_LOCAL_LIB_ROOT)
-        or perl5_dir
-end
+vim.env.PERL5LIB = env_path.prepend_colon_entry(vim.env.PERL5LIB, perl5_lib)
+vim.env.PERL_LOCAL_LIB_ROOT = env_path.prepend_colon_entry(vim.env.PERL_LOCAL_LIB_ROOT, perl5_dir)
 vim.env.PERL_MB_OPT = '--install_base "' .. perl5_dir .. '"'
 vim.env.PERL_MM_OPT = "INSTALL_BASE=" .. perl5_dir
 
