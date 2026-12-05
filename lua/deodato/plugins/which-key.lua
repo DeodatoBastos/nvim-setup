@@ -8,6 +8,7 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons", "echasnovski/mini.icons" },
     config = function()
         local wk = require("which-key")
+        local antigravity_kitty = require("deodato.utils.antigravity_kitty")
         local _border = "rounded"
 
         local function bordered_hover(_opts)
@@ -33,6 +34,43 @@ return {
             { "gr", vim.lsp.buf.references, desc = "Find references" },
             { "gl", vim.diagnostic.open_float, desc = "Open float" },
             { "<leader>P", "<cmd>Telescope projects<cr>", desc = "Projects" },
+            {
+                "<leader>a",
+                group = "Antigravity",
+                mode = { "n", "v" },
+                {
+                    "<leader>aa",
+                    function()
+                        antigravity_kitty.open_vsplit()
+                    end,
+                    mode = "n",
+                    desc = "Open/Focus Vertical Split",
+                },
+                {
+                    "<leader>ah",
+                    function()
+                        antigravity_kitty.open_hsplit()
+                    end,
+                    mode = "n",
+                    desc = "Open/Focus Horizontal Split",
+                },
+                {
+                    "<leader>as",
+                    function()
+                        antigravity_kitty.send_context()
+                    end,
+                    mode = { "n", "v" },
+                    desc = "Send File/Selection",
+                },
+                {
+                    "<leader>ac",
+                    function()
+                        antigravity_kitty.close_split()
+                    end,
+                    mode = "n",
+                    desc = "Close Split",
+                },
+            },
             {
                 "<leader>S",
                 group = "Session",
