@@ -1,2 +1,4 @@
 session/
 lazy-lock.json
+__pycache__/
+*.py[cod]
