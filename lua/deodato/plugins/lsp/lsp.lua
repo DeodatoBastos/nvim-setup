@@ -37,14 +37,28 @@ return {
             -- require("illuminate").on_attach(client)
         end
 
+        ---@param server_name string
+        local function configure_lsp_server(server_name)
+            local ok, server_opts = pcall(require, "settings.lsp." .. server_name)
+            if not ok or not vim.lsp.config then
+                return
+            end
+            vim.lsp.config(server_name, vim.tbl_deep_extend("force", { capabilities = capabilities }, server_opts))
+        end
+
         -- mason-lspconfig v2 enables servers via vim.lsp.enable(), ignoring legacy handlers.
-        local pyright_ok, pyright_opts = pcall(require, "settings.lsp.pyright")
-        if pyright_ok and vim.lsp.config then
-            vim.lsp.config("pyright", vim.tbl_deep_extend("force", { capabilities = capabilities }, pyright_opts))
+        for _, server_name in ipairs({ "pyright", "clangd", "marksman" }) do
+            configure_lsp_server(server_name)
         end
 
         mason_lspconfig.setup({
-            automatic_enable = true,
+            automatic_enable = {
+                exclude = {
+                    "ts_ls",
+                    "tailwindcss",
+                    "eslint",
+                },
+            },
             ensure_installed = servers,
             handlers = {
                 function(server_name)

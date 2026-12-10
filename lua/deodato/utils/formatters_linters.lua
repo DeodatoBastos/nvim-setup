@@ -2,7 +2,7 @@ return {
     "stylua",
     "flake8",
     "pylint",
-    "prettier",
+    -- "prettier",
     "codespell",
     "clang-format",
     -- "gofumpt",

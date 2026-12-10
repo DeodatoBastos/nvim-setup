@@ -1,5 +1,3 @@
 return {
-    settings = {
-        filetypes = { "markdown" }
-    }
+    filetypes = { "markdown" },
 }

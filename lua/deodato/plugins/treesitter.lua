@@ -17,7 +17,7 @@ return {
                 "lua",
                 "json",
                 "jsonc",
-                "typescript",
+                -- "typescript",
                 "python",
                 -- "tsx",
                 -- "r",
