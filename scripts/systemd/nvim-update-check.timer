@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily check for new Neovim release tags
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

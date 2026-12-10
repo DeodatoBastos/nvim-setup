@@ -1,0 +1,8 @@
+[Unit]
+Description=Check for new Neovim release tags and notify if an update is available
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/nvim-update --notify

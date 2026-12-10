@@ -11,6 +11,10 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from nvim_release_updater.cli import main  # noqa: E402
+from nvim_release_updater.installer import (  # noqa: E402
+    install_nvim_updater,
+    main as install_main,
+)
 from nvim_release_updater.protocols import CommandOutput, NotifySendNotifier  # noqa: E402
 from nvim_release_updater.updater import (  # noqa: E402
     check_for_release,
@@ -181,6 +185,55 @@ class UpdaterTests(unittest.TestCase):
             code = main(["--repo", str(repo), "--notify"], runner=runner, notifier=notifier)
             self.assertEqual(code, 0)
             self.assertEqual(notifier.messages, [])
+
+
+class InstallerTests(unittest.TestCase):
+    def _make_fake_scripts_dir(self, tmp_root: Path) -> Path:
+        scripts = tmp_root / "scripts"
+        (scripts / "systemd").mkdir(parents=True)
+        (scripts / "nvim-update").write_text("#!/usr/bin/env python3\n", encoding="utf-8")
+        (scripts / "systemd" / "nvim-update-check.service").write_text("[Service]\n", encoding="utf-8")
+        (scripts / "systemd" / "nvim-update-check.timer").write_text("[Timer]\n", encoding="utf-8")
+        return scripts
+
+    def test_install_creates_symlink_copies_units_and_enables_timer(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            scripts = self._make_fake_scripts_dir(tmp_path)
+            home = tmp_path / "home"
+            runner = FakeCommandRunner()
+            outcome = install_nvim_updater(scripts, home, runner)
+            self.assertTrue(outcome.bin_symlink.is_symlink())
+            self.assertEqual(outcome.bin_symlink.resolve(), (scripts / "nvim-update").resolve())
+            self.assertEqual(len(outcome.installed_units), 2)
+            for unit in outcome.installed_units:
+                self.assertTrue(unit.is_file())
+            self.assertEqual(
+                [call[0] for call in runner.captured_calls],
+                [
+                    ["systemctl", "--user", "daemon-reload"],
+                    ["systemctl", "--user", "enable", "--now", "nvim-update-check.timer"],
+                ],
+            )
+
+    def test_install_is_idempotent_on_repeat_runs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            scripts = self._make_fake_scripts_dir(tmp_path)
+            home = tmp_path / "home"
+            runner = FakeCommandRunner()
+            install_nvim_updater(scripts, home, runner)
+            code = install_main(scripts_dir=scripts, home_dir=home, runner=runner)
+            self.assertEqual(code, 0)
+
+    def test_install_raises_when_systemd_template_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            scripts = self._make_fake_scripts_dir(tmp_path)
+            (scripts / "systemd" / "nvim-update-check.timer").unlink()
+            with self.assertRaises(FileNotFoundError) as ctx:
+                install_nvim_updater(scripts, tmp_path / "home", FakeCommandRunner())
+            self.assertIn("nvim-update-check.timer", str(ctx.exception))
 
 
 if __name__ == "__main__":
