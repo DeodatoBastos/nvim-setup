@@ -49,7 +49,6 @@ require("lazy").setup(plugins, {
                 "spellfile_plugin",
                 "vimball",
                 "vimballPlugin",
-                "zip",
             },
         },
     },
