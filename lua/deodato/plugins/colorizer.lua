@@ -1,16 +1,20 @@
 return {
-    "norcalli/nvim-colorizer.lua",
+    "catgoose/nvim-colorizer.lua",
     event = { "BufReadPre", "BufEnter" },
-    config = function()
-        require("colorizer").setup(nil, {
-            RGB = true, -- #RGB hex codes
-            RRGGBB = true, -- #RRGGBB hex codes
-            names = true, -- "Name" codes like Blue
-            RRGGBBAA = true, -- #RRGGBBAA hex codes
-            rgb_fn = true, -- CSS rgb() and rgba() functions
-            hsl_fn = true, -- CSS hsl() and hsla() functions
-            css = true, -- Enable all CSS features: rgb_fn, hsl_fn, names, RGB, RRGGBB
-            css_fn = true, -- Enable all CSS *functions*: rgb_fn, hsl_fn
-        })
-    end,
+    opts = {
+        options = {
+            parsers = {
+                css = true, -- Enable all CSS formats (names, hex, rgb, hsl, oklch, css_var)
+                css_fn = true, -- Enable all CSS color functions
+                hex = {
+                    rgb = true, -- #RGB hex codes
+                    rrggbb = true, -- #RRGGBB hex codes
+                    rrggbbaa = true, -- #RRGGBBAA hex codes
+                },
+                names = { enable = true }, -- "Name" codes like Blue
+                rgb = { enable = true }, -- CSS rgb() and rgba() functions
+                hsl = { enable = true }, -- CSS hsl() and hsla() functions
+            },
+        },
+    },
 }
